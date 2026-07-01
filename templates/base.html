@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}LoanRisk AI{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+{% block head %}{% endblock %}
+<style>
+:root {
+  --blue-deep: #0f2d6b;
+  --blue-mid:  #1a4db3;
+  --blue-bright: #2563eb;
+  --blue-light: #dbeafe;
+  --blue-pale:  #eff6ff;
+  --white: #ffffff;
+  --slate: #64748b;
+  --slate-light: #94a3b8;
+  --text: #1e293b;
+  --border: #bfdbfe;
+  --success: #059669;
+  --danger: #dc2626;
+  --warn: #d97706;
+  --surface: #f8faff;
+  --font: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Playfair Display', serif;
+  --drawer-width: 260px;
+  --nav-height: 64px;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: var(--font); background: var(--blue-pale); color: var(--text); min-height: 100vh; }
+
+/* ── OVERLAY ── */
+.drawer-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(15,45,107,.45);
+  z-index: 200;
+  backdrop-filter: blur(2px);
+}
+.drawer-overlay.open { display: block; }
+
+/* ── DRAWER ── */
+.drawer {
+  position: fixed; top: 0; left: 0;
+  width: var(--drawer-width);
+  height: 100vh;
+  background: var(--blue-deep);
+  z-index: 300;
+  display: flex; flex-direction: column;
+  transform: translateX(-100%);
+  transition: transform .3s cubic-bezier(.4,0,.2,1);
+  box-shadow: 4px 0 32px rgba(15,45,107,.3);
+}
+.drawer.open { transform: translateX(0); }
+
+.drawer-header {
+  padding: 24px 22px 20px;
+  border-bottom: 1px solid rgba(255,255,255,.1);
+  display: flex; align-items: center; gap: 12px;
+}
+.drawer-logo {
+  width: 40px; height: 40px;
+  background: var(--blue-bright);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.drawer-brand { font-size: 16px; font-weight: 700; color: #fff; line-height: 1.2; }
+.drawer-brand span { display: block; font-size: 11px; font-weight: 400; color: #93c5fd; margin-top: 1px; }
+
+.drawer-user {
+  padding: 16px 22px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.drawer-user-name { font-size: 13px; font-weight: 600; color: #fff; }
+.drawer-user-role { font-size: 11px; color: #93c5fd; margin-top: 2px; }
+
+.drawer-nav { flex: 1; padding: 12px 10px; overflow-y: auto; }
+.drawer-nav a {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 14px; border-radius: 10px;
+  color: #93c5fd; text-decoration: none;
+  font-size: 14px; font-weight: 500;
+  transition: all .2s; margin-bottom: 2px;
+}
+.drawer-nav a:hover { background: rgba(255,255,255,.08); color: #fff; }
+.drawer-nav a.active { background: var(--blue-bright); color: #fff; }
+.drawer-nav a .nav-icon { font-size: 17px; width: 22px; text-align: center; }
+.drawer-nav .nav-section {
+  font-size: 10px; font-weight: 700; color: #475569;
+  text-transform: uppercase; letter-spacing: .8px;
+  padding: 14px 14px 6px;
+}
+
+.drawer-footer {
+  padding: 14px 10px;
+  border-top: 1px solid rgba(255,255,255,.08);
+}
+.drawer-footer a {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 14px; border-radius: 10px;
+  color: #fca5a5; text-decoration: none;
+  font-size: 14px; font-weight: 500; transition: all .2s;
+}
+.drawer-footer a:hover { background: rgba(239,68,68,.15); color: #f87171; }
+
+/* ── TOPBAR ── */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  height: var(--nav-height);
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 24px; gap: 16px;
+  box-shadow: 0 1px 8px rgba(37,99,235,.08);
+}
+.topbar-hamburger {
+  width: 38px; height: 38px; border-radius: 9px;
+  background: var(--blue-pale); border: 1px solid var(--border);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 5px; cursor: pointer; flex-shrink: 0; transition: background .2s;
+}
+.topbar-hamburger:hover { background: var(--blue-light); }
+.topbar-hamburger span {
+  display: block; width: 18px; height: 2px;
+  background: var(--blue-mid); border-radius: 2px;
+}
+.topbar-brand { font-size: 16px; font-weight: 700; color: var(--blue-deep); }
+.topbar-brand span { color: var(--blue-bright); }
+.topbar-spacer { flex: 1; }
+.topbar-user {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--slate);
+}
+.topbar-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--blue-bright); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700;
+}
+
+/* ── FLASH MESSAGES ── */
+.flash-wrap { padding: 0 24px; margin-top: 16px; }
+.flash {
+  padding: 12px 18px; border-radius: 10px;
+  font-size: 13px; font-weight: 500;
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 8px;
+}
+.flash.success { background: #d1fae5; border: 1px solid #6ee7b7; color: #065f46; }
+.flash.error   { background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b; }
+
+/* ── PAGE CONTENT ── */
+.page-wrap { max-width: 1100px; margin: 0 auto; padding: 28px 24px 60px; }
+.page-header {
+  margin-bottom: 28px;
+  display: flex; align-items: center; gap: 14px;
+}
+.page-header-icon {
+  width: 46px; height: 46px; border-radius: 12px;
+  background: var(--blue-bright); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.page-header h1 { font-size: 22px; font-weight: 700; color: var(--blue-deep); }
+.page-header p  { font-size: 13px; color: var(--slate); margin-top: 3px; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 6px rgba(37,99,235,.06);
+}
+.card-title {
+  font-size: 13px; font-weight: 700; color: var(--blue-deep);
+  text-transform: uppercase; letter-spacing: .5px;
+  margin-bottom: 18px; padding-bottom: 12px;
+  border-bottom: 1px solid var(--blue-light);
+  display: flex; align-items: center; gap: 8px;
+}
+.card-title .dot { width: 8px; height: 8px; background: var(--blue-bright); border-radius: 50%; }
+
+/* ── BADGES ── */
+.badge { padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+.badge-high     { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
+.badge-moderate { background: #fef3c7; color: #d97706; border: 1px solid #fde68a; }
+.badge-low      { background: #d1fae5; color: #059669; border: 1px solid #6ee7b7; }
+.badge-pending  { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
+.badge-approved { background: #d1fae5; color: #059669; border: 1px solid #6ee7b7; }
+.badge-rejected { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
+.badge-bank     { background: var(--blue-light); color: var(--blue-mid); border: 1px solid var(--border); }
+
+/* ── BUTTONS ── */
+.btn { padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all .2s; border: 1px solid transparent; }
+.btn-primary   { background: var(--blue-bright); color: #fff; }
+.btn-primary:hover { background: var(--blue-mid); }
+.btn-success   { background: #d1fae5; color: #059669; border-color: #6ee7b7; }
+.btn-success:hover { background: #059669; color: #fff; }
+.btn-danger    { background: #fee2e2; color: #dc2626; border-color: #fca5a5; }
+.btn-danger:hover { background: #dc2626; color: #fff; }
+.btn-ghost     { background: #f1f5f9; color: var(--slate); border-color: #e2e8f0; }
+.btn-ghost:hover { border-color: var(--blue-bright); color: var(--blue-bright); }
+
+/* ── TABLE ── */
+table { width: 100%; border-collapse: collapse; }
+th { padding: 11px 16px; text-align: left; font-size: 11px; color: var(--slate); text-transform: uppercase; letter-spacing: .6px; border-bottom: 2px solid var(--blue-light); background: var(--blue-pale); }
+td { padding: 13px 16px; font-size: 13px; color: var(--text); border-bottom: 1px solid var(--blue-light); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--blue-pale); }
+
+/* ── FORMS ── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: 12px; font-weight: 600; color: var(--slate); text-transform: uppercase; letter-spacing: .5px; }
+.form-group input, .form-group select {
+  padding: 10px 13px;
+  background: var(--blue-pale);
+  border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text);
+  font-size: 14px; font-family: var(--font);
+  transition: border-color .2s, box-shadow .2s;
+}
+.form-group input:focus, .form-group select:focus {
+  outline: none;
+  border-color: var(--blue-bright);
+  box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+  background: #fff;
+}
+.form-group input::placeholder { color: var(--slate-light); }
+.form-group select option { background: #fff; }
+.submit-btn {
+  width: 100%; padding: 13px;
+  background: var(--blue-bright); color: #fff;
+  border: none; border-radius: 10px;
+  font-size: 15px; font-weight: 700; font-family: var(--font);
+  cursor: pointer; transition: all .2s; margin-top: 6px;
+  box-shadow: 0 4px 14px rgba(37,99,235,.3);
+}
+.submit-btn:hover { background: var(--blue-mid); box-shadow: 0 6px 20px rgba(37,99,235,.4); transform: translateY(-1px); }
+.submit-btn:active { transform: scale(.99); }
+
+/* ── EMPTY STATE ── */
+.empty { text-align: center; padding: 60px; color: var(--slate); }
+.empty a { color: var(--blue-bright); text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="drawer-overlay" id="overlay" onclick="closeDrawer()"></div>
+
+<aside class="drawer" id="drawer">
+  <div class="drawer-header">
+    <div class="drawer-logo">🏦</div>
+    <div class="drawer-brand">LoanRisk AI <span>Intelligent Assessment</span></div>
+  </div>
+  <div class="drawer-user">
+    <div class="drawer-user-name">👤 {{ session.get('username', '') }}</div>
+    <div class="drawer-user-role">{% if session.get('is_admin') %}{{ session.get('bank', 'Admin') }} — Admin{% else %}User Account{% endif %}</div>
+  </div>
+  <nav class="drawer-nav">
+    {% if not session.get('is_admin') %}
+    <div class="nav-section">Menu</div>
+    <a href="/home" class="{% if request.endpoint == 'home' %}active{% endif %}">
+      <span class="nav-icon">🏠</span> Home
+    </a>
+    <a href="/select_bank" class="{% if request.endpoint in ['select_bank','apply'] %}active{% endif %}">
+      <span class="nav-icon">📋</span> Apply for Loan
+    </a>
+    <a href="/my_applications" class="{% if request.endpoint == 'my_applications' %}active{% endif %}">
+      <span class="nav-icon">📁</span> My Applications
+    </a>
+    <a href="/about" class="{% if request.endpoint == 'about' %}active{% endif %}">
+      <span class="nav-icon">ℹ️</span> About Us
+    </a>
+    {% else %}
+    <div class="nav-section">Admin Panel</div>
+    <a href="/admin" class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
+      <span class="nav-icon">📊</span> Dashboard
+    </a>
+    {% endif %}
+  </nav>
+  <div class="drawer-footer">
+    <a href="/logout"><span class="nav-icon">🚪</span> Sign Out</a>
+  </div>
+</aside>
+
+<header class="topbar">
+  <div class="topbar-hamburger" onclick="openDrawer()">
+    <span></span><span></span><span></span>
+  </div>
+  <div class="topbar-brand">Loan<span>Risk AI</span></div>
+  <div class="topbar-spacer"></div>
+  <div class="topbar-user">
+    <div class="topbar-avatar">{{ session.get('username', '?')[0].upper() }}</div>
+    {{ session.get('username', '') }}
+  </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-wrap">
+    {% for cat, msg in messages %}
+      <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+
+<script>
+function openDrawer() {
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+}
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeDrawer(); });
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

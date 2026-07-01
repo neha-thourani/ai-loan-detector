@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+.env
+instance/
+*.log
+
+# Trained model exceeds GitHub's 100MB file limit — use Git LFS or external storage instead
+model/loan_model.pkl

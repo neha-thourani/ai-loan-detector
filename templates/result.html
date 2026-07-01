@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Result — LoanRisk AI{% endblock %}
+{% block head %}
+<style>
+.result-card {
+  max-width: 560px; margin: 0 auto;
+  background: var(--white); border-radius: 20px;
+  padding: 40px; text-align: center;
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 32px rgba(37,99,235,.1);
+}
+.result-icon { font-size: 56px; margin-bottom: 16px; }
+.result-card h2 { font-family: var(--font-display); font-size: 26px; color: var(--blue-deep); margin-bottom: 10px; }
+.result-card p { font-size: 14px; color: var(--slate); margin-bottom: 24px; line-height: 1.6; }
+.result-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 24px; border-radius: 99px;
+  font-size: 16px; font-weight: 800; margin-bottom: 28px;
+}
+.result-high     { background: #fee2e2; color: #dc2626; border: 2px solid #fca5a5; }
+.result-moderate { background: #fef3c7; color: #d97706; border: 2px solid #fde68a; }
+.result-low      { background: #d1fae5; color: #059669; border: 2px solid #6ee7b7; }
+.result-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.result-bank-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--blue-pale); border: 1px solid var(--border);
+  padding: 5px 14px; border-radius: 99px;
+  font-size: 12px; font-weight: 600; color: var(--blue-mid);
+  margin-bottom: 16px;
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="result-card">
+    {% if risk_level == 'High' %}
+      <div class="result-icon">⚠️</div>
+      <h2>High Risk Detected</h2>
+      <p>Our AI model has flagged your application as high risk based on your financial profile. The bank will review your application and notify you of their decision.</p>
+      <div class="result-badge result-high">⚠ High Risk</div>
+    {% elif risk_level == 'Moderate' %}
+      <div class="result-icon">🔶</div>
+      <h2>Moderate Risk</h2>
+      <p>Your application shows a moderate risk level. The bank's admin team will carefully review your details and get back to you with a decision.</p>
+      <div class="result-badge result-moderate">🔶 Moderate Risk</div>
+    {% else %}
+      <div class="result-icon">✅</div>
+      <h2>Low Risk — Great Profile!</h2>
+      <p>Your financial profile looks strong. Your application has been forwarded to the bank for final approval. Expect a response soon!</p>
+      <div class="result-badge result-low">✓ Low Risk</div>
+    {% endif %}
+
+    <div class="result-bank-tag">🏦 Submitted to: {{ bank }}</div>
+    <br>
+    <p style="font-size:12px; color:var(--slate-light);">Application ID: {{ app_id }}</p>
+
+    <div class="result-actions" style="margin-top:24px;">
+      <a href="/my_applications" class="btn btn-primary">📁 View My Applications</a>
+      <a href="/select_bank" class="btn btn-ghost">➕ New Application</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

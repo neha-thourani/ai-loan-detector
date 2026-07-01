@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — {{ bank }} — LoanRisk AI{% endblock %}
+{% block head %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+.admin-bank-header {
+  background: linear-gradient(135deg, var(--blue-deep), var(--blue-mid));
+  border-radius: 16px; padding: 22px 28px; margin-bottom: 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  color: #fff;
+}
+.admin-bank-header h2 { font-size: 20px; font-weight: 700; }
+.admin-bank-header p { font-size: 13px; color: #93c5fd; margin-top: 3px; }
+.admin-tag { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.25); padding: 4px 12px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+
+.stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 22px; }
+.stat-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; box-shadow: 0 1px 6px rgba(37,99,235,.06); }
+.stat-num { font-size: 30px; font-weight: 800; color: var(--blue-deep); margin: 6px 0 2px; }
+.stat-label { font-size: 11px; color: var(--slate); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+.stat-icon { font-size: 20px; }
+
+.charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 22px; }
+.chart-card { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: 0 1px 6px rgba(37,99,235,.06); }
+.chart-title { font-size: 13px; font-weight: 700; color: var(--blue-deep); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--blue-light); }
+.chart-wrap { height: 200px; position: relative; }
+
+.search-form { display: flex; gap: 8px; }
+.search-form input { padding: 9px 14px; background: var(--blue-pale); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 13px; width: 220px; font-family: var(--font); }
+.search-form input:focus { outline: none; border-color: var(--blue-bright); }
+.search-form button { padding: 9px 16px; background: var(--blue-bright); color: #fff; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: var(--font); }
+
+.table-card { background: var(--white); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 6px rgba(37,99,235,.06); }
+.table-header { padding: 16px 22px; border-bottom: 1px solid var(--blue-light); font-size: 14px; font-weight: 700; color: var(--blue-deep); display: flex; align-items: center; justify-content: space-between; }
+.action-cell { display: flex; gap: 5px; flex-wrap: wrap; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-wrap">
+
+  <div class="admin-bank-header">
+    <div>
+      <h2>🏦 {{ bank }} — Admin Dashboard</h2>
+      <p>Manage loan applications submitted to {{ bank }}</p>
+    </div>
+    <span class="admin-tag">ADMIN</span>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card"><div class="stat-icon">📄</div><div class="stat-num">{{ total }}</div><div class="stat-label">Total</div></div>
+    <div class="stat-card"><div class="stat-icon">⏳</div><div class="stat-num">{{ pending }}</div><div class="stat-label">Pending</div></div>
+    <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-num">{{ approved }}</div><div class="stat-label">Approved</div></div>
+    <div class="stat-card"><div class="stat-icon">❌</div><div class="stat-num">{{ rejected }}</div><div class="stat-label">Rejected</div></div>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-title">Decision Breakdown</div>
+      <div class="chart-wrap"><canvas id="decisionChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Risk Level Distribution</div>
+      <div class="chart-wrap"><canvas id="riskChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header">
+      Applications
+      <form class="search-form" action="/admin" method="GET">
+        <input type="text" name="search" placeholder="Search by username…" value="{{ search }}">
+        <button type="submit">Search</button>
+        {% if search %}<a href="/admin" class="btn btn-ghost" style="padding:9px 12px;">Clear</a>{% endif %}
+      </form>
+    </div>
+    {% if applications %}
+    <table>
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Loan Amount</th>
+          <th>Credit Score</th>
+          <th>Income</th>
+          <th>Risk Level</th>
+          <th>Decision</th>
+          <th>Submitted</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td><strong>{{ app.username }}</strong></td>
+          <td>PKR {{ "{:,.0f}".format(app.loan_amount) }}</td>
+          <td>{{ app.credit_score }}</td>
+          <td>PKR {{ "{:,.0f}".format(app.income) }}</td>
+          <td>
+            {% if app.risk_level == 'High' %}<span class="badge badge-high">⚠ High</span>
+            {% elif app.risk_level == 'Moderate' %}<span class="badge badge-moderate">🔶 Moderate</span>
+            {% else %}<span class="badge badge-low">✓ Low</span>{% endif %}
+          </td>
+          <td>
+            {% if app.admin_decision == 'Approved' %}<span class="badge badge-approved">✓ Approved</span>
+            {% elif app.admin_decision == 'Rejected' %}<span class="badge badge-rejected">✗ Rejected</span>
+            {% else %}<span class="badge badge-pending">⏳ Pending</span>{% endif %}
+          </td>
+          <td style="color:var(--slate)">{{ app.submitted_at.strftime('%b %d, %Y') if app.submitted_at else '—' }}</td>
+          <td>
+            <div class="action-cell">
+              {% if app.admin_decision == 'Pending' %}
+              <a href="/admin/decide/{{ app._id }}/Approved" class="btn btn-success" style="font-size:11px;padding:5px 10px;">✓ Approve</a>
+              <a href="/admin/decide/{{ app._id }}/Rejected" class="btn btn-danger" style="font-size:11px;padding:5px 10px;">✗ Reject</a>
+              {% endif %}
+              <a href="/admin/user_metrics/{{ app.username }}" class="btn btn-ghost" style="font-size:11px;padding:5px 10px;">📊</a>
+              <a href="/admin/delete/{{ app._id }}" class="btn btn-ghost" style="font-size:11px;padding:5px 10px;color:#dc2626;" onclick="return confirm('Delete this application?')">🗑</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">No applications found for {{ bank }}.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const blue = '#2563eb', yellow = '#d97706', green = '#059669', red = '#dc2626', slate = '#94a3b8';
+new Chart(document.getElementById('decisionChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Pending','Approved','Rejected'],
+    datasets: [{ data: [{{ pending }},{{ approved }},{{ rejected }}], backgroundColor: [slate, green, red], borderWidth: 0 }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { padding: 14, font: { size: 12 } } } } }
+});
+new Chart(document.getElementById('riskChart'), {
+  type: 'bar',
+  data: {
+    labels: ['High','Moderate','Low'],
+    datasets: [{ data: [{{ high_risk }},{{ moderate_risk }},{{ low_risk }}], backgroundColor: [red, yellow, green], borderRadius: 6, borderWidth: 0 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true, grid: { color: '#dbeafe' } }, x: { grid: { display: false } } }
+  }
+});
+</script>
+{% endblock %}

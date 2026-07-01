@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}About Us — LoanRisk AI{% endblock %}
+{% block head %}
+<style>
+.about-hero {
+  background: linear-gradient(135deg, var(--blue-deep), var(--blue-mid));
+  border-radius: 20px; padding: 44px 40px; margin-bottom: 28px;
+  color: #fff; text-align: center; position: relative; overflow: hidden;
+}
+.about-hero::before {
+  content: '🏦'; font-size: 120px; position: absolute;
+  right: -20px; top: -20px; opacity: .06;
+}
+.about-hero h1 { font-family: var(--font-display); font-size: 34px; margin-bottom: 12px; }
+.about-hero p { font-size: 15px; color: #bfdbfe; max-width: 600px; margin: 0 auto; line-height: 1.7; }
+
+.mission-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 16px; padding: 32px; margin-bottom: 20px;
+  box-shadow: 0 1px 6px rgba(37,99,235,.06);
+}
+.mission-card h2 { font-size: 20px; font-weight: 700; color: var(--blue-deep); margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+.mission-card p { font-size: 14px; color: var(--slate); line-height: 1.75; }
+
+.team-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 16px; margin-bottom: 20px; }
+.team-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 16px; padding: 24px;
+  display: flex; align-items: center; gap: 16px;
+  box-shadow: 0 1px 6px rgba(37,99,235,.06);
+  transition: transform .2s, box-shadow .2s;
+}
+.team-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(37,99,235,.1); }
+.team-avatar {
+  width: 54px; height: 54px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--blue-bright), var(--blue-deep));
+  color: #fff; display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 800; flex-shrink: 0;
+}
+.team-name { font-size: 15px; font-weight: 700; color: var(--blue-deep); }
+.team-role { font-size: 12px; color: var(--slate); margin-top: 3px; }
+
+.values-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+.value-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 14px; padding: 22px; text-align: center;
+  box-shadow: 0 1px 6px rgba(37,99,235,.06);
+}
+.value-icon { font-size: 30px; margin-bottom: 10px; }
+.value-card h4 { font-size: 14px; font-weight: 700; color: var(--blue-deep); margin-bottom: 6px; }
+.value-card p { font-size: 12px; color: var(--slate); line-height: 1.6; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="about-hero">
+    <h1>About LoanRisk AI</h1>
+    <p>We're a team of aspiring Computer Scientists on a mission to make loan assessments smarter, faster, and more transparent for everyone in Pakistan.</p>
+  </div>
+
+  <div class="mission-card">
+    <h2>🎯 Our Mission</h2>
+    <p>Pakistan's lending landscape has long been plagued by slow, opaque, and inconsistent loan approval processes. Millions of deserving applicants face rejection not because they're high risk — but because the system lacks the intelligence to evaluate them properly. LoanRisk AI changes that. By harnessing the power of machine learning, we provide instant, data-driven risk assessments that help both applicants understand their standing and banks make smarter decisions — reducing defaults and expanding access to credit.</p>
+  </div>
+
+  <div class="mission-card">
+    <h2>⚙️ What We Do</h2>
+    <p>LoanRisk AI analyses 16 financial and personal parameters — including credit score, income, debt-to-income ratio, employment history, and more — to classify loan applications as Low, Moderate, or High risk using a trained Random Forest model. Applications are routed directly to your chosen bank (HBL, Meezan Bank, or Bank Islami), where a dedicated admin reviews and decides. Applicants receive instant email notifications upon every decision.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot"></span>Meet the Team</div>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="team-avatar">H</div>
+        <div>
+          <div class="team-name">Hassaan Bin Umer</div>
+          <div class="team-role">Co-Founder · Computer Scientist</div>
+        </div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">F</div>
+        <div>
+          <div class="team-name">Farheen Ansari</div>
+          <div class="team-role">Co-Founder · Computer Scientist</div>
+        </div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">A</div>
+        <div>
+          <div class="team-name">Anjali Lakhani</div>
+          <div class="team-role">Co-Founder · Computer Scientist</div>
+        </div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">N</div>
+        <div>
+          <div class="team-name">Neha Thourani</div>
+          <div class="team-role">Co-Founder · Computer Scientist</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="values-grid">
+    <div class="value-card">
+      <div class="value-icon">🔍</div>
+      <h4>Transparency</h4>
+      <p>Every risk classification comes with a clear rationale. No black boxes, no surprises.</p>
+    </div>
+    <div class="value-card">
+      <div class="value-icon">⚡</div>
+      <h4>Speed</h4>
+      <p>From application to AI assessment in seconds. No more waiting days for a preliminary answer.</p>
+    </div>
+    <div class="value-card">
+      <div class="value-icon">🤝</div>
+      <h4>Fairness</h4>
+      <p>Data-driven decisions reduce human bias and give every applicant an equal, objective evaluation.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

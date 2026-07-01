@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}My Applications — LoanRisk AI{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-header">
+    <div class="page-header-icon">📁</div>
+    <div>
+      <h1>My Applications</h1>
+      <p>Track the status of all your submitted loan applications</p>
+    </div>
+  </div>
+
+  <div class="card" style="padding:0; overflow:hidden;">
+    <div style="padding:16px 22px; border-bottom:1px solid var(--blue-light); font-size:14px; font-weight:700; color:var(--blue-deep);">Applications History</div>
+    {% if applications %}
+    <table>
+      <thead>
+        <tr>
+          <th>Bank</th>
+          <th>Loan Amount</th>
+          <th>Credit Score</th>
+          <th>Income</th>
+          <th>AI Risk Level</th>
+          <th>Decision</th>
+          <th>Submitted</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td><span class="badge badge-bank">🏦 {{ app.bank }}</span></td>
+          <td><strong>PKR {{ "{:,.0f}".format(app.loan_amount) }}</strong></td>
+          <td>{{ app.credit_score }}</td>
+          <td>PKR {{ "{:,.0f}".format(app.income) }}</td>
+          <td>
+            {% if app.risk_level == 'High' %}<span class="badge badge-high">⚠ High Risk</span>
+            {% elif app.risk_level == 'Moderate' %}<span class="badge badge-moderate">🔶 Moderate</span>
+            {% else %}<span class="badge badge-low">✓ Low Risk</span>{% endif %}
+          </td>
+          <td>
+            {% if app.admin_decision == 'Approved' %}<span class="badge badge-approved">✓ Approved</span>
+            {% elif app.admin_decision == 'Rejected' %}<span class="badge badge-rejected">✗ Rejected</span>
+            {% else %}<span class="badge badge-pending">⏳ Pending</span>{% endif %}
+          </td>
+          <td style="color:var(--slate)">{{ app.submitted_at.strftime('%b %d, %Y') if app.submitted_at else '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">No applications yet. <a href="/select_bank">Submit your first application →</a></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

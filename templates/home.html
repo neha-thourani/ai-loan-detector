@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Home — LoanRisk AI{% endblock %}
+
+{% block head %}
+<style>
+.hero {
+  background: linear-gradient(135deg, var(--blue-deep) 0%, var(--blue-mid) 100%);
+  border-radius: 20px;
+  padding: 40px 36px;
+  margin-bottom: 28px;
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 220px; height: 220px;
+  background: rgba(255,255,255,.05);
+  border-radius: 50%;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -60px; right: 60px;
+  width: 160px; height: 160px;
+  background: rgba(255,255,255,.04);
+  border-radius: 50%;
+}
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.2);
+  padding: 4px 12px; border-radius: 99px;
+  font-size: 12px; font-weight: 600; color: #bfdbfe;
+  margin-bottom: 16px;
+}
+.hero h1 { font-family: var(--font-display); font-size: 32px; line-height: 1.25; margin-bottom: 12px; }
+.hero h1 span { color: #93c5fd; }
+.hero p { font-size: 15px; color: #bfdbfe; max-width: 500px; line-height: 1.6; margin-bottom: 28px; }
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero-btn {
+  padding: 12px 24px; border-radius: 10px;
+  font-size: 14px; font-weight: 700; text-decoration: none;
+  transition: all .2s; display: inline-flex; align-items: center; gap: 8px;
+}
+.hero-btn-primary { background: #fff; color: var(--blue-deep); }
+.hero-btn-primary:hover { background: var(--blue-light); }
+.hero-btn-outline { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.25); }
+.hero-btn-outline:hover { background: rgba(255,255,255,.18); }
+
+.stats-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 28px; }
+.stat-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 14px; padding: 20px;
+  box-shadow: 0 1px 6px rgba(37,99,235,.06);
+  transition: transform .2s, box-shadow .2s;
+}
+.stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(37,99,235,.1); }
+.stat-icon { font-size: 26px; margin-bottom: 10px; }
+.stat-num { font-size: 32px; font-weight: 800; color: var(--blue-deep); }
+.stat-label { font-size: 12px; color: var(--slate); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; margin-top: 2px; }
+
+.features-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }
+.feature-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 14px; padding: 22px;
+  box-shadow: 0 1px 6px rgba(37,99,235,.06);
+}
+.feature-icon { font-size: 28px; margin-bottom: 10px; }
+.feature-card h3 { font-size: 15px; font-weight: 700; color: var(--blue-deep); margin-bottom: 6px; }
+.feature-card p { font-size: 13px; color: var(--slate); line-height: 1.6; }
+
+.banks-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.bank-pill {
+  padding: 8px 18px; border-radius: 99px;
+  background: var(--blue-pale); border: 1px solid var(--border);
+  font-size: 13px; font-weight: 600; color: var(--blue-mid);
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: all .2s; text-decoration: none;
+}
+.bank-pill:hover { background: var(--blue-bright); color: #fff; border-color: var(--blue-bright); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+  <div class="hero">
+    <div class="hero-tag">✨ AI-Powered</div>
+    <h1>Welcome <span>{{ username }}</span>!</h1>
+    <p>Your intelligent loan risk assessment platform. Get instant AI-driven insights and apply to top Pakistani banks — all in one place.</p>
+    <div class="hero-actions">
+      <a href="/select_bank" class="hero-btn hero-btn-primary">📋 Apply for a Loan</a>
+      <a href="/my_applications" class="hero-btn hero-btn-outline">📁 My Applications</a>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon">📄</div>
+      <div class="stat-num">{{ total }}</div>
+      <div class="stat-label">Total Applications</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">✅</div>
+      <div class="stat-num">{{ approved }}</div>
+      <div class="stat-label">Approved</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">⏳</div>
+      <div class="stat-num">{{ pending }}</div>
+      <div class="stat-label">Pending Review</div>
+    </div>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🤖</div>
+      <h3>AI Risk Assessment</h3>
+      <p>Our machine learning model analyses 16 financial and personal parameters to instantly classify your loan risk as Low, Moderate, or High.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🏦</div>
+      <h3>Multiple Banks</h3>
+      <p>Apply directly to HBL, Meezan Bank, or Bank Islami. Each application goes straight to that bank's dedicated admin team for review.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📧</div>
+      <h3>Instant Notifications</h3>
+      <p>Receive real-time email updates the moment your loan application is approved or rejected by the bank.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <h3>Secure & Private</h3>
+      <p>Your financial data is encrypted and securely stored. Each bank's admin can only view applications submitted to their institution.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot"></span>Partner Banks</div>
+    <div class="banks-row">
+      <a href="/apply/HBL" class="bank-pill">🏛 HBL</a>
+      <a href="/apply/Meezan Bank" class="bank-pill">🕌 Meezan Bank</a>
+      <a href="/apply/Bank Islami" class="bank-pill">☪️ Bank Islami</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

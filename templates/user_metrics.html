@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}User Metrics — {{ target_username }} — LoanRisk AI{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-header">
+    <div class="page-header-icon">📊</div>
+    <div>
+      <h1>Metrics: {{ target_username }}</h1>
+      <p>Application history for this user at {{ session.get('bank') }}</p>
+    </div>
+  </div>
+  <a href="/admin" class="btn btn-ghost" style="margin-bottom:20px;display:inline-flex;">← Back to Dashboard</a>
+
+  <div class="card" style="padding:0;overflow:hidden;">
+    <table>
+      <thead>
+        <tr>
+          <th>Loan Amount</th><th>Credit Score</th><th>Income</th>
+          <th>Risk Level</th><th>Decision</th><th>Submitted</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td><strong>PKR {{ "{:,.0f}".format(app.loan_amount) }}</strong></td>
+          <td>{{ app.credit_score }}</td>
+          <td>PKR {{ "{:,.0f}".format(app.income) }}</td>
+          <td>
+            {% if app.risk_level == 'High' %}<span class="badge badge-high">⚠ High</span>
+            {% elif app.risk_level == 'Moderate' %}<span class="badge badge-moderate">🔶 Moderate</span>
+            {% else %}<span class="badge badge-low">✓ Low</span>{% endif %}
+          </td>
+          <td>
+            {% if app.admin_decision == 'Approved' %}<span class="badge badge-approved">✓ Approved</span>
+            {% elif app.admin_decision == 'Rejected' %}<span class="badge badge-rejected">✗ Rejected</span>
+            {% else %}<span class="badge badge-pending">⏳ Pending</span>{% endif %}
+          </td>
+          <td style="color:var(--slate)">{{ app.submitted_at.strftime('%b %d, %Y') if app.submitted_at else '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

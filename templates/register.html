@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register — LoanRisk AI</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--blue-deep:#0f2d6b;--blue-mid:#1a4db3;--blue-bright:#2563eb;--blue-light:#dbeafe;--blue-pale:#eff6ff;--white:#ffffff;--slate:#64748b;--text:#1e293b;--border:#bfdbfe;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--blue-pale);min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+canvas#bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+.auth-wrap{position:relative;z-index:1;width:100%;max-width:420px;padding:20px;}
+.brand{text-align:center;margin-bottom:24px;}
+.brand-logo{width:60px;height:60px;background:var(--blue-bright);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 12px;}
+.brand h1{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--blue-deep);}
+.brand p{font-size:13px;color:var(--slate);margin-top:4px;}
+.card{background:var(--white);border:1px solid var(--border);border-radius:18px;padding:32px;box-shadow:0 12px 40px rgba(37,99,235,.12);}
+.flash{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;}
+.flash.error{background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;}
+.flash.success{background:#d1fae5;border:1px solid #6ee7b7;color:#065f46;}
+.form-group{margin-bottom:14px;}
+.form-group label{display:block;font-size:12px;font-weight:600;color:var(--slate);text-transform:uppercase;letter-spacing:.6px;margin-bottom:7px;}
+.form-group input{width:100%;padding:11px 14px;background:var(--blue-pale);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;transition:all .2s;}
+.form-group input:focus{outline:none;border-color:var(--blue-bright);box-shadow:0 0 0 3px rgba(37,99,235,.12);background:#fff;}
+.form-group input::placeholder{color:#94a3b8;}
+.btn-primary{width:100%;padding:12px;background:var(--blue-bright);color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;box-shadow:0 4px 14px rgba(37,99,235,.3);}
+.btn-primary:hover{background:var(--blue-mid);transform:translateY(-1px);}
+.divider{text-align:center;margin:18px 0;color:var(--slate);font-size:13px;position:relative;}
+.divider::before,.divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:var(--border);}
+.divider::before{left:0;}.divider::after{right:0;}
+.link-row{text-align:center;font-size:13px;color:var(--slate);}
+.link-row a{color:var(--blue-bright);text-decoration:none;font-weight:600;}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="auth-wrap">
+  <div class="brand">
+    <div class="brand-logo">🏦</div>
+    <h1>LoanRisk AI</h1>
+    <p>Create your account to get started</p>
+  </div>
+  <div class="card">
+    <h2 style="font-size:18px;margin-bottom:20px;font-weight:700;color:var(--blue-deep);">Create Account</h2>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat,msg in messages %}
+        <div class="flash {{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+    <form action="/register" method="POST">
+      <div class="form-group"><label>Email</label><input type="email" name="email" required placeholder="your@email.com"></div>
+      <div class="form-group"><label>Username</label><input type="text" name="username" required placeholder="Choose a username"></div>
+      <div class="form-group"><label>Password</label><input type="password" name="password" required placeholder="Create a password"></div>
+      <div class="form-group"><label>Confirm Password</label><input type="password" name="confirm_password" required placeholder="Repeat your password"></div>
+      <button type="submit" class="btn-primary">Create Account →</button>
+    </form>
+    <div class="divider">or</div>
+    <div class="link-row">Already have an account? <a href="/login">Sign in</a></div>
+  </div>
+</div>
+<script>
+const c=document.getElementById('bg'),ctx=c.getContext('2d');
+let W,H,pts=[];
+function resize(){W=c.width=innerWidth;H=c.height=innerHeight;}
+function mkPts(){pts=[];for(let i=0;i<55;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:Math.random()*1.8+.6});}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  pts.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0||p.x>W)p.vx*=-1;
+    if(p.y<0||p.y>H)p.vy*=-1;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle='rgba(37,99,235,.4)';ctx.fill();
+  });
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+    const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);
+    if(d<130){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);
+    ctx.strokeStyle=`rgba(37,99,235,${.1*(1-d/130)})`;ctx.stroke();}
+  }
+  requestAnimationFrame(draw);
+}
+resize();mkPts();draw();
+window.addEventListener('resize',()=>{resize();mkPts();});
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Select Bank — LoanRisk AI{% endblock %}
+{% block head %}
+<style>
+.bank-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; margin-top: 10px; }
+.bank-card {
+  background: var(--white);
+  border: 2px solid var(--border);
+  border-radius: 18px; padding: 32px 24px;
+  text-align: center; text-decoration: none; color: var(--text);
+  transition: all .25s; cursor: pointer;
+  box-shadow: 0 1px 6px rgba(37,99,235,.06);
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+}
+.bank-card:hover { border-color: var(--blue-bright); transform: translateY(-4px); box-shadow: 0 12px 30px rgba(37,99,235,.15); }
+.bank-card .bank-emoji { font-size: 46px; }
+.bank-card h3 { font-size: 18px; font-weight: 700; color: var(--blue-deep); }
+.bank-card p { font-size: 13px; color: var(--slate); line-height: 1.5; }
+.bank-card .bank-arrow {
+  margin-top: 8px; padding: 8px 20px; border-radius: 8px;
+  background: var(--blue-pale); color: var(--blue-bright);
+  font-size: 13px; font-weight: 700;
+  border: 1px solid var(--border); transition: all .2s;
+}
+.bank-card:hover .bank-arrow { background: var(--blue-bright); color: #fff; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-header">
+    <div class="page-header-icon">🏦</div>
+    <div>
+      <h1>Choose a Bank</h1>
+      <p>Select the bank you'd like to apply to for your loan</p>
+    </div>
+  </div>
+  <div class="bank-grid">
+    <a href="/apply/HBL" class="bank-card">
+      <div class="bank-emoji">🏛</div>
+      <h3>HBL</h3>
+      <p>Habib Bank Limited — Pakistan's largest bank with a wide network and competitive loan products.</p>
+      <div class="bank-arrow">Apply →</div>
+    </a>
+    <a href="/apply/Meezan Bank" class="bank-card">
+      <div class="bank-emoji">🕌</div>
+      <h3>Meezan Bank</h3>
+      <p>Pakistan's leading Islamic bank offering Shariah-compliant financing solutions for every need.</p>
+      <div class="bank-arrow">Apply →</div>
+    </a>
+    <a href="/apply/Bank Islami" class="bank-card">
+      <div class="bank-emoji">☪️</div>
+      <h3>Bank Islami</h3>
+      <p>A trusted Islamic bank providing ethical, interest-free financing options across Pakistan.</p>
+      <div class="bank-arrow">Apply →</div>
+    </a>
+  </div>
+</div>
+{% endblock %}

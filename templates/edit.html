@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Edit Application — LoanRisk AI{% endblock %}
+{% block content %}
+<div class="page-wrap" style="max-width:500px;">
+  <div class="page-header">
+    <div class="page-header-icon">✏️</div>
+    <div><h1>Edit Application</h1><p>Update the decision for this application</p></div>
+  </div>
+  <div class="card">
+    <form action="/admin/edit/{{ app._id }}" method="POST">
+      <div class="form-group" style="margin-bottom:20px;">
+        <label>Admin Decision</label>
+        <select name="admin_decision">
+          <option value="Pending" {% if app.admin_decision == 'Pending' %}selected{% endif %}>Pending</option>
+          <option value="Approved" {% if app.admin_decision == 'Approved' %}selected{% endif %}>Approved</option>
+          <option value="Rejected" {% if app.admin_decision == 'Rejected' %}selected{% endif %}>Rejected</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a href="/admin" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
